@@ -12,6 +12,7 @@ import { fetchMonsterMapSpawns } from "@/lib/monsterMapSpawns";
 import { fetchMonsterDetail, searchMonsters } from "@/lib/monsters";
 import PageHeroTitle from "@/components/PageHeroTitle";
 import WeeklyMapTasks from "./WeeklyMapTasks";
+import { prepareWeeklyTaskSearch } from "@/lib/weeklyTaskSearch.mjs";
 import MapMonsterSearchPanel from "./MapMonsterSearchPanel";
 import MapMonsterAside from "./MapMonsterAside";
 import MapMonsterHabitatArea, {
@@ -859,6 +860,16 @@ export default function MapMonsterBrowser() {
     loadingMonsterMaster,
   ]);
 
+  async function applyWeeklyTasks(tasks) {
+    const result = await prepareWeeklyTaskSearch(tasks, maps, allSpawns, monsterMaster,
+      ids => fetchMonsterDetailsInBatches(ids, locale));
+    if (result.rows.length) {
+      setMonsterMaster(previous => mergeMonsterRows(previous, result.rows));
+      setResolvedMonsterIds(previous => new Set([...previous, ...result.rows.map(row => Number(row.id))]));
+    }
+    if (result.task) applyWeeklyTask(result.task);
+  }
+
   function applyWeeklyTask(task) {
     const continentId = String(task.continent_id);
     const mapId = String(task.map_id || "");
@@ -1034,7 +1045,7 @@ export default function MapMonsterBrowser() {
     <main className={styles.page}>
       <PageHeroTitle kicker="DQX MAP DATABASE" title={t("title")} />
 
-      <WeeklyMapTasks maps={maps} spawns={allSpawns} monsters={monsterMaster} onApply={applyWeeklyTask} disabled={loading || loadingContinents || loadingMonsterIndex || Boolean(error)} />
+      <WeeklyMapTasks onApplyGroup={applyWeeklyTasks} maps={maps} spawns={allSpawns} monsters={monsterMaster} onApply={applyWeeklyTask} disabled={loading || loadingContinents || loadingMonsterIndex || Boolean(error)} />
 
       <MapMonsterSearchPanel
         continents={continents}
@@ -1099,6 +1110,7 @@ export default function MapMonsterBrowser() {
             systemTypes={systemTypesOnCurrentScope}
             selectedSystemType={selectedSystemType}
             onSystemTypeToggle={handleSystemTypeToggle}
+            allowAllSystems={searchMode !== "system"}
             monsters={monstersVisibleInAside}
             selectedMonsterId={selectedMonsterId}
             relatedSelectedMonsterIds={relatedSelectedMonsterIds}

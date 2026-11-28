@@ -1,11 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import DropdownSelect from "@/components/common/form/DropdownSelect";
 import styles from "./MapMonsterBrowser.module.css";
 import {
   cn,
   getDisplayValue,
-  normalizeText,
 } from "./mapMonsterBrowserUtils";
 
 function MonsterChip({
@@ -53,6 +53,7 @@ export default function MapMonsterAside({
   systemTypes = [],
   selectedSystemType = "",
   onSystemTypeToggle,
+  allowAllSystems = true,
   monsters = [],
   selectedMonsterId = "",
   relatedSelectedMonsterIds = new Set(),
@@ -86,31 +87,19 @@ export default function MapMonsterAside({
               {t("systemType")}
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {systemTypes.length === 0 ? (
-                <div
-                  className={cn(
-                    "rounded-2xl px-3 py-2 text-sm",
-                    styles.emptyDashed
-                  )}
-                >
-                  {t("noSystemType")}
-                </div>
-              ) : (
-                systemTypes.map((systemType) => (
-                  <MonsterChip
-                    key={systemType}
-                    active={
-                      normalizeText(systemType) ===
-                      normalizeText(selectedSystemType)
-                    }
-                    onClick={() => onSystemTypeToggle?.(systemType)}
-                  >
-                    {systemType}
-                  </MonsterChip>
-                ))
-              )}
-            </div>
+            <DropdownSelect
+              value={selectedSystemType}
+              ariaLabel={t("systemType")}
+              disabled={systemTypes.length === 0}
+              placeholder={t("noSystemType")}
+              onChange={(value) => {
+                if (value !== selectedSystemType) onSystemTypeToggle?.(value);
+              }}
+              options={[
+                ...(allowAllSystems ? [{ value: "", label: t("all") }] : []),
+                ...systemTypes.map(systemType => ({ value: systemType, label: systemType })),
+              ]}
+            />
           </div>
 
           <div className="mt-6">
