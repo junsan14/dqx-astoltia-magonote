@@ -389,6 +389,12 @@ export default function AccessoryGuideClient() {
       <section className={styles.hero}>
         <div className={styles.heroText}>
           <PageHeroTitle kicker="Accessory Guide" title="アクセサリ伝承ガイド" />
+          <p>
+            アクセサリーの伝承元・伝承先を世代順に確認できます。名前や種類で絞り込み、入手場所・合成効果・基礎効果を比較して、育成するアクセサリーを選ぶ際に活用してください。「伝承ありのみ」を選ぶと、伝承のつながりがあるアクセサリーを絞り込めます。
+          </p>
+          <p>
+            ★は当サイトでおすすめとして登録している合成効果です。職業や用途によって適した効果は異なります。「情報未掲載」はデータが未登録の項目で、入手方法や合成効果が存在しないという意味ではありません。
+          </p>
         </div>
       </section>
 
@@ -551,7 +557,7 @@ function AccessoryGuideCard({ item }) {
             ))}
           </ul>
         ) : (
-          <p className={styles.muted}>入手場所未設定</p>
+          <p className={styles.muted}>入手場所の情報未掲載。ゲーム内でもご確認ください。</p>
         )}
       </section>
 
@@ -578,7 +584,7 @@ function AccessoryGuideCard({ item }) {
             ))}
           </ul>
         ) : (
-          <p className={styles.muted}>合成効果未設定</p>
+          <p className={styles.muted}>合成効果の情報未掲載。合成できないという意味ではありません。</p>
         )}
       </section>
 

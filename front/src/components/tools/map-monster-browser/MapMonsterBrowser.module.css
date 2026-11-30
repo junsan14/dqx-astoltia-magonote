@@ -904,3 +904,11 @@
     justify-content: center;
   }
 }
+
+.intro {
+  margin: 1rem 0 1.25rem;
+  color: var(--text-sub);
+  font-size: .9375rem;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}

@@ -1,6 +1,8 @@
 "use client";
 
 import ProgressIntlLink from "@/components/common/route-progress/ProgressIntlLink";
+import ProgressLink from "@/components/common/route-progress/ProgressLink";
+import { useRouteProgress } from "@/components/common/route-progress/RouteProgressProvider";
 import DropdownSelect from "@/components/common/form/DropdownSelect";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -255,6 +257,7 @@ function Pagination({
   t,
 }) {
   const router = useRouter();
+  const { start } = useRouteProgress();
   const [inputPage, setInputPage] = useState(String(currentPage));
 
   const safeCurrentPage = Math.max(1, Number(currentPage) || 1);
@@ -310,18 +313,24 @@ function Pagination({
     });
   }
 
+  const pageHref = (page) => buildZukanHref(locale, {
+    page, sort, systemTypeId,
+  }).replace(/^\/ja(?=\/)/, "");
+
   const moveToPage = (page) => {
     const safePage = Math.max(1, Math.min(Number(page) || 1, safeLastPage));
+    if (safePage === safeCurrentPage) return;
+    start();
+    router.push(pageHref(safePage), { scroll: false });
+    scrollPageTop();
+  };
 
-    router.push(
-      buildZukanHref(locale, {
-        page: safePage,
-        sort,
-        systemTypeId,
-      }),
-      { scroll: false }
-    );
-
+  const handlePageClick = (event, page) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (page === safeCurrentPage) {
+      event.preventDefault();
+      return;
+    }
     scrollPageTop();
   };
 
@@ -335,13 +344,17 @@ function Pagination({
       <div className={styles.paginationTopRow}>
         <div className={styles.pageNumberRow}>
           {safeCurrentPage > 1 && (
-            <button
-              type="button"
-              onClick={() => moveToPage(safeCurrentPage - 1)}
+            <ProgressLink
+              href={pageHref(safeCurrentPage - 1)}
+              scroll={false}
+              prefetch={false}
+              rel="prev"
+              aria-label={locale === "en" ? "Previous page" : "前のページ"}
+              onClick={(event) => handlePageClick(event, safeCurrentPage - 1)}
               className={styles.paginationButton}
             >
               ←
-            </button>
+            </ProgressLink>
           )}
 
           {pages.map((page, index) =>
@@ -350,10 +363,14 @@ function Pagination({
                 ...
               </span>
             ) : (
-              <button
+              <ProgressLink
                 key={page}
-                type="button"
-                onClick={() => moveToPage(page)}
+                href={pageHref(page)}
+                scroll={false}
+                prefetch={false}
+                aria-current={page === safeCurrentPage ? "page" : undefined}
+                aria-label={locale === "en" ? `Page ${page}` : `${page}ページ`}
+                onClick={(event) => handlePageClick(event, page)}
                 className={`${styles.paginationButton} ${styles.pageButton} ${
                   page === safeCurrentPage
                     ? styles.paginationButtonActive
@@ -361,18 +378,22 @@ function Pagination({
                 }`}
               >
                 {page}
-              </button>
+              </ProgressLink>
             )
           )}
 
           {safeCurrentPage < safeLastPage && (
-            <button
-              type="button"
-              onClick={() => moveToPage(safeCurrentPage + 1)}
+            <ProgressLink
+              href={pageHref(safeCurrentPage + 1)}
+              scroll={false}
+              prefetch={false}
+              rel="next"
+              aria-label={locale === "en" ? "Next page" : "次のページ"}
+              onClick={(event) => handlePageClick(event, safeCurrentPage + 1)}
               className={styles.paginationButton}
             >
               →
-            </button>
+            </ProgressLink>
           )}
         </div>
       </div>

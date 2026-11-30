@@ -1580,6 +1580,27 @@ export default function CraftProfitClient() {
         title={locale === "en" ? "Craft Tool" : "職人ツール"}
       />
 
+      <section className={styles.guide} aria-label={locale === "en" ? "Calculator guide" : "職人利益計算の使い方"}>
+        <p>{locale === "en"
+          ? "Compare material and tool costs with sale proceeds before choosing what to craft. Select equipment, then adjust prices to match the in-game bazaar."
+          : "作る装備を決める前に、素材費・道具代と売却後の手取りを比較できるツールです。装備を選び、ゲーム内バザーの価格に合わせて入力すると、原価や黒字に必要な成功率を確認できます。"}</p>
+        <h2>{locale === "en" ? "How to use" : "使い方"}</h2>
+        <ol>
+          <li>{locale === "en" ? "Search for equipment by name and select a candidate." : "アイテム名を入力し、候補から作りたい装備を選びます。"}</li>
+          <li>{locale === "en" ? "Check material quantities and unit prices, and the tool cost when applicable." : "素材の必要数と単価を確認し、道具を使う場合は道具代も確認します。"}</li>
+          <li>{locale === "en" ? "Enter sale prices by quality and the fee rate, then compare the required success rates." : "できのよさ別の売値と手数料率を確認し、黒字に必要な成功率を比較します。"}</li>
+        </ol>
+        <details>
+          <summary>{locale === "en" ? "Calculation example and limitations" : "利益の計算例・利用時の注意"}</summary>
+          <p>{locale === "en"
+            ? "Example with hypothetical prices: materials cost 100,000 G, the tool costs 30,000 G for 30 uses (1,000 G per craft), and the sale price is 120,000 G. With a 5% fee, proceeds are 114,000 G and profit is 13,000 G: 120,000 × (1 − 0.05) − 100,000 − 1,000."
+            : "仮の価格での例：素材費が100,000G、道具が30回使えて30,000G（1回分1,000G）、売値が120,000Gの場合。手数料を5%とすると手取りは114,000G、利益は13,000Gです。計算式は「120,000 ×（1 − 0.05）− 100,000 − 1,000」です。"}</p>
+          <p>{locale === "en"
+            ? "This example assumes one item is produced and sold. Actual results depend on quality, output quantity and your inputs. Prices fluctuate; verify current prices in game. Recommendations are estimates, not a guarantee of profit."
+            : "この例は1回で1個を作り、その価格で売れた場合です。実際の結果は、できのよさ・完成個数・入力した価格によって変わります。相場は変動するため、制作前にゲーム内の価格を確認してください。おすすめ率は入力条件に基づく目安で、利益を保証するものではありません。"}</p>
+        </details>
+      </section>
+
       {loading ? (
         <div className={styles.content}>
           <CraftProfitInitialSkeleton />
@@ -1623,7 +1644,7 @@ export default function CraftProfitClient() {
               setToolPriceOverride={setToolPriceOverride}
             />
 
-            <div className={styles.infoColumn}>
+            {(selectedSet || selectionLoading) && <div className={styles.infoColumn}>
               {selectionLoading ? (
                 <EquipmentInfoSkeleton />
               ) : (
@@ -1633,12 +1654,17 @@ export default function CraftProfitClient() {
                   crystalByEquipLevel={crystalByEquipLevel}
                 />
               )}
-            </div>
+            </div>}
           </div>
+
+          {!selectedSet && !selectionLoading && <div className={styles.emptyState}>
+            <h2>{locale === "en" ? "Select equipment to start" : "装備を選ぶと計算できます"}</h2>
+            <p>{locale === "en" ? "Use the item name field above. Material costs, equipment details and profit estimates will appear after selection." : "上のアイテム名から装備を検索してください。選択すると、必要素材・装備情報・利益計算が表示されます。"}</p>
+          </div>}
 
           {selectionLoading ? (
             <EquipmentDetailsSkeleton />
-          ) : (
+          ) : selectedSet ? (
             <>
               <CraftProfitMaterialsCard
                 slots={slots}
@@ -1688,7 +1714,7 @@ export default function CraftProfitClient() {
                 />
               ) : null}
             </>
-          )}
+          ) : null}
         </div>
       )}
     </main>

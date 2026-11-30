@@ -54,7 +54,7 @@ export default function CraftProfitHeaderCard({
                 {t("header.equipmentSet")}
               </label>
 
-              <div className={styles.equipmentMeta}>
+              {(selectedSet || selectionLoading) && <div className={styles.equipmentMeta}>
                 <span className={styles.craftTypeName}>
                   {selectionLoading ? (
                     <span
@@ -73,7 +73,7 @@ export default function CraftProfitHeaderCard({
                       : "読み込み中..."
                     : `必要LV${selectedSet?.craftLevel ?? "—"}`}
                 </span>
-              </div>
+              </div>}
             </div>
 
             <div className={styles.fieldControl}>

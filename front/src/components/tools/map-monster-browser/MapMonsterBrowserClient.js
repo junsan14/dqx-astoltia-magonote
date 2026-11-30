@@ -1044,6 +1044,12 @@ export default function MapMonsterBrowser() {
   return (
     <main className={styles.page}>
       <PageHeroTitle kicker="DQX MAP DATABASE" title={t("title")} />
+      <p className={styles.intro}>
+        {locale === "en"
+          ? "Choose a continent and map to see which monsters appear there and where they spawn. You can also narrow down hunting locations by monster family or drops. Select a weekly task to set the search filters automatically. When registered spawn data shows a location that satisfies both tasks, that map is selected for you."
+          : "大陸・地名から、出現するモンスターとマップ上の生息位置を確認できます。モンスターの系統やドロップから狩り場を絞り込むこともできます。今週のお題を選ぶと検索条件を自動設定し、登録済みの出現情報から2つのお題を同時に進められる場所が見つかれば、そのマップを表示します。"}
+      </p>
+
 
       <WeeklyMapTasks onApplyGroup={applyWeeklyTasks} maps={maps} spawns={allSpawns} monsters={monsterMaster} onApply={applyWeeklyTask} disabled={loading || loadingContinents || loadingMonsterIndex || Boolean(error)} />
 

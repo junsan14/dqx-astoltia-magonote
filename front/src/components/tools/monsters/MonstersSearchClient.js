@@ -13,6 +13,14 @@ import SearchableSelect from "@/components/common/form/SearchableSelect";
 import DropdownSelect from "@/components/common/form/DropdownSelect";
 import styles from "./MonstersSearchClient.module.css";
 
+function MonsterSearchIntro({ locale }) {
+  return <p className={styles.intro}>
+    {locale === "en"
+      ? "Search by monster name or by the materials, orbs, equipment and accessories you want. Select a monster in the results to view its drops and spawn maps. Choose a search category, then enter a keyword."
+      : "モンスター名だけでなく、欲しい素材・宝珠・装備・アクセサリーからも検索できます。検索結果からモンスターを選ぶと、ドロップ情報や出現マップを確認できます。「なにを調べる？」で対象を選び、キーワードを入力してください。"}
+  </p>;
+}
+
 function cx(...values) {
   return values.filter(Boolean).join(" ");
 }
@@ -571,6 +579,7 @@ export default function MonstersSearchClient() {
     return (
       <main className={styles.page}>
         <PageHeroTitle kicker="DQX MONSTER DATABASE" title={t("title")} />
+      <MonsterSearchIntro locale={locale} />
         <MonstersSearchPageLoading />
       </main>
     );
@@ -579,6 +588,7 @@ export default function MonstersSearchClient() {
   return (
     <main className={styles.page}>
       <PageHeroTitle kicker="DQX MONSTER DATABASE" title={t("title")} />
+      <MonsterSearchIntro locale={locale} />
 
       <section className={styles.searchSection}>
         <div className={styles.searchCard}>

@@ -229,3 +229,18 @@
     grid-template-columns: 26.25rem minmax(0, 1fr);
   }
 }
+
+.guide, .emptyState {
+  padding: 1.25rem;
+  border: 1px solid var(--card-border);
+  border-radius: 1rem;
+  background: var(--card-bg);
+  color: var(--text-sub);
+  line-height: 1.8;
+}
+.guide h2, .emptyState h2 { color: var(--text-title); font-size: 1rem; font-weight: 700; }
+.guide h2, .guide details { margin-top: 1rem; }
+.guide ol { padding-left: 1.4rem; list-style: decimal; }
+.guide summary { cursor: pointer; color: var(--secondary-text); font-weight: 600; }
+.guide details p, .emptyState p { margin-top: .5rem; }
+.guide summary:focus-visible { outline: 2px solid var(--selected-border); outline-offset: 4px; }
