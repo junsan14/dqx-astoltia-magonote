@@ -234,6 +234,7 @@ function normalizeComparableText(value) {
 export default function EquipmentInfoCard({
   selectedSet,
   displayJobs,
+  crystalRulesReady = true,
   crystalByEquipLevel,
 }) {
   const t = useTranslations("CraftProfit");
@@ -466,7 +467,9 @@ export default function EquipmentInfoCard({
               {t("equipment.crystals")}
             </div>
 
-            {crystalByEquipLevel ? (
+            {!crystalRulesReady ? (
+              <div className={styles.emptyText}>—</div>
+            ) : crystalByEquipLevel ? (
               <div className={styles.crystalText}>
                 {t("equipment.crystalPattern", {
                   plus0: crystalByEquipLevel.plus0,
