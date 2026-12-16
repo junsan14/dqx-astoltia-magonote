@@ -6,6 +6,13 @@ const withNextIntl = createNextIntlPlugin();
 const nextConfig = {
   images: {
     remotePatterns: [
+      ...(/^https:\/\/junsan14x\.xsrv\.jp\/dqx-preview\/?$/.test(process.env.NEXT_PUBLIC_BACKEND_URL)
+        ? [{
+            protocol: "https",
+            hostname: "junsan14x.xsrv.jp",
+            pathname: "/dqx-preview/storage/images/**",
+          }]
+        : []),
       {
         protocol: "http",
         hostname: "localhost",

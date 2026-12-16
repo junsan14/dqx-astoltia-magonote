@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import useSWR from "swr";
 import { useLocale } from "next-intl";
 import useSearchQuery from "@/hooks/useSearchQuery";
 import { clamp0 } from "@/lib/money";
@@ -640,14 +639,9 @@ export default function CraftProfitClient() {
   // content_reports.reportable_id には equipments.id が必要なので保持する。
   const [selectedEquipmentRows, setSelectedEquipmentRows] = useState([]);
   const [craftTools, setCraftTools] = useState([]);
-  const { data: crystalRules = [], error: rulesError, mutate: retryRules, isValidating } =
-    useSWR("/api/crystal-rules", async () => {
-      const rules = await fetchCrystalRules();
-      if (!rules.length) throw new Error("No crystal rules available");
-      return rules;
-    }, { shouldRetryOnError: false, revalidateOnFocus: false });
-  const rulesReady = crystalRules.length > 0;
-  const loading = !rulesReady && !rulesError && !isValidating;
+  const [crystalRules, setCrystalRules] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [searchLoading, setSearchLoading] = useState(false);
   const [selectionLoading, setSelectionLoading] = useState(false);
   const [searchError, setSearchError] = useState("");
@@ -671,15 +665,45 @@ export default function CraftProfitClient() {
   }, []);
 
   useEffect(() => {
-    setSets([]);
-    setSelectedSet(null);
-    setSelectedEquipmentRows([]);
-    setCraftTools([]);
-    selectionRequestRef.current += 1;
-    selectingNameRef.current = "";
+    let cancelled = false;
+
+    async function load() {
+      try {
+        setLoading(true);
+        setLoadError("");
+        setSets([]);
+        setSelectedSet(null);
+        setSelectedEquipmentRows([]);
+        setCraftTools([]);
+        selectionRequestRef.current += 1;
+        selectingNameRef.current = "";
+
+        const crystalRulesResponse = await fetchCrystalRules();
+
+        if (cancelled) return;
+
+        setCrystalRules(
+          Array.isArray(crystalRulesResponse) ? crystalRulesResponse : []
+        );
+      } catch (error) {
+        if (cancelled) return;
+        console.error("CraftProfit load error:", error);
+        setLoadError("初期データの取得に失敗した");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    load();
+
+    return () => {
+      cancelled = true;
+    };
   }, [locale]);
 
   useEffect(() => {
+    // Wait for initial reference data before restoring an equipment selection.
+    if (loading || loadError) return;
     const query = setQuery.trim();
     const normalizedQuery = normalizeSearchText(query);
     const normalizedSelectedName = normalizeSearchText(selectedSet?.name);
@@ -755,7 +779,7 @@ export default function CraftProfitClient() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [setQuery, locale, selectedSet?.id, selectedSet?.name]);
+  }, [setQuery, locale, loading, loadError, selectedSet?.id, selectedSet?.name]);
 
   useEffect(() => {
     if (selectedSet?.name) {
@@ -1581,7 +1605,8 @@ export default function CraftProfitClient() {
         <div className={styles.content}>
           <CraftProfitInitialSkeleton />
         </div>
-
+      ) : loadError ? (
+        <div className={styles.errorMessage}>{loadError}</div>
       ) : (
         <div className={styles.content} aria-busy={selectionLoading}>
           {selectionLoading ? (
@@ -1592,16 +1617,6 @@ export default function CraftProfitClient() {
             </span>
           ) : null}
 
-          {!rulesReady && (
-            <div role="status" className={styles.errorMessage}>
-              {isValidating
-                ? (locale === "en" ? "Loading crystal rules…" : "結晶ルールを読み込んでいます…")
-                : (locale === "en" ? "Crystal rules unavailable. Search and cost calculation are available." : "結晶ルールを取得できませんでした。装備検索と原価計算は利用できます。販売目安価格とおすすめ率は再取得後に表示します。")}
-              {!isValidating && <button type="button" className="ml-2 underline" onClick={() => retryRules().catch(() => {})}>
-                {locale === "en" ? "Retry" : "再取得"}
-              </button>}
-            </div>
-          )}
           <div className={styles.topGrid}>
             <CraftProfitHeaderCard
               setQuery={setQuery}
@@ -1636,7 +1651,6 @@ export default function CraftProfitClient() {
                 <EquipmentInfoCard
                   selectedSet={selectedSet}
                   displayJobs={displayJobs}
-                  crystalRulesReady={rulesReady}
                   crystalByEquipLevel={crystalByEquipLevel}
                 />
               )}
@@ -1672,10 +1686,10 @@ export default function CraftProfitClient() {
                 slotTotalsWithTool={slotTotalsWithTool}
                 avgMaterialCostPerPart={avgMaterialCostPerPart}
                 costPerItem={costPerItem}
-                slotPricing={rulesReady ? slotPricing : {}}
+                slotPricing={slotPricing}
               />
 
-              {rulesReady && <SalePriceCard
+              <SalePriceCard
                 feeRatePct={feeRatePct}
                 setFeeRatePct={setFeeRatePct}
                 minRates={minRates}
@@ -1683,7 +1697,7 @@ export default function CraftProfitClient() {
                 recommendRate={recommendRate}
                 crystalEquipmentLabel={crystalEquipmentLabel}
                 outputCounts={selectedOutputCounts}
-              />}
+              />
 
               {equipmentReportTarget ? (
                 <ContentReportArea

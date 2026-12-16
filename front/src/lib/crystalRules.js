@@ -51,16 +51,14 @@ function buildErrorMessage(error, fallback) {
 }
 
 export async function fetchCrystalRules() {
-  if (cache?.length) return cache;
+  if (cache) return cache;
 
   try {
-    const res = await api.get("/api/crystal-rules", { timeout: 10000 });
-    if (!Array.isArray(res.data?.data)) throw new Error("Invalid crystal rules response");
-    cache = res.data.data;
+    const res = await api.get("/api/crystal-rules");
+    cache = res.data?.data ?? [];
     return cache;
   } catch (error) {
-    const reason = error.response?.status || error.code || error.message;
-    throw new Error(`結晶ルールの取得に失敗しました (${reason})`);
+    throw new Error(buildErrorMessage(error, "結晶ルールの取得に失敗した"));
   }
 }
 
