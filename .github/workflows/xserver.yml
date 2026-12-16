@@ -66,5 +66,5 @@ jobs:
             echo "::error::$reason"
             exit 1
           fi
-          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -i "$tmp/key" -p 10022 junsan14x@sv17422.xserver.jp \
+          ssh -o ConnectTimeout=15 -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -i "$tmp/key" -p 10022 junsan14x@sv17422.xserver.jp \
             "bash -c \"\$(echo '$script' | base64 -d)\" -- '$GITHUB_SHA'" < "$tmp/backend.tar"
