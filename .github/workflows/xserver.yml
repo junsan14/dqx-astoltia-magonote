@@ -43,6 +43,10 @@ jobs:
           trap 'rm -rf "$tmp"' EXIT
           printf '%s\n' "$DEPLOY_KEY" > "$tmp/key"
           unset DEPLOY_KEY
+          if ! ssh-keygen -y -P '' -f "$tmp/key" >/dev/null 2>&1; then
+            echo "::error::Invalid SSH key format"
+            exit 1
+          fi
           echo '[sv17422.xserver.jp]:10022 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAuK6cXIfY5nPG4pB0kS1O3qo7pvpXfT7z76ZpgqfsBp' > "$tmp/hosts"
           bash -n scripts/deploy-xserver.sh
           git archive HEAD app artisan bootstrap composer.json composer.lock config database/migrations public resources routes > "$tmp/backend.tar"
@@ -52,5 +56,15 @@ jobs:
             git diff --quiet HEAD FETCH_HEAD -- app artisan bootstrap composer.json composer.lock config database public resources routes scripts/deploy-xserver.sh .github/workflows/xserver.yml || exit 1
           fi
           script=$(base64 -w0 scripts/deploy-xserver.sh)
+          if ! ssh -o ConnectTimeout=15 -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -i "$tmp/key" -p 10022 junsan14x@sv17422.xserver.jp true 2>"$tmp/err"; then
+            case "$(cat "$tmp/err")" in
+              *"Permission denied"*) reason="SSH public key rejected" ;;
+              *"timed out"*) reason="SSH connection timed out" ;;
+              *"Host key verification failed"*) reason="Host key mismatch" ;;
+              *) reason="SSH connection failed: $(tail -1 "$tmp/err")" ;;
+            esac
+            echo "::error::$reason"
+            exit 1
+          fi
           ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -i "$tmp/key" -p 10022 junsan14x@sv17422.xserver.jp \
             "bash -c \"\$(echo '$script' | base64 -d)\" -- '$GITHUB_SHA'" < "$tmp/backend.tar"
