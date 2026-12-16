@@ -4,8 +4,20 @@ const withNextIntl = createNextIntlPlugin();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async rewrites() {
+    if (process.env.NEXT_PUBLIC_BACKEND_URL !== "https://www.dqx-tool.com/api/xserver") return [];
+    return [{
+      source: "/api/xserver/:path*",
+      destination: "https://junsan14x.xsrv.jp/dqx-preview/:path*",
+    }];
+  },
   images: {
     remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "www.dqx-tool.com",
+        pathname: "/api/xserver/storage/images/**",
+      },
       ...(/^https:\/\/junsan14x\.xsrv\.jp\/dqx-preview\/?$/.test(process.env.NEXT_PUBLIC_BACKEND_URL)
         ? [{
             protocol: "https",
