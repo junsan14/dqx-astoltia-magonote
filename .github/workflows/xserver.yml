@@ -35,11 +35,6 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "$DEPLOY_KEY" ]]; then
-            if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-              echo "::warning::Not deployed. Set XSERVER_DEPLOY_KEY and run the workflow manually."
-              echo "Deployment skipped: missing XSERVER_DEPLOY_KEY" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
             echo "::error::Set XSERVER_DEPLOY_KEY and rerun this workflow."
             exit 1
           fi
